@@ -1,5 +1,12 @@
 # POLYCOP
 
+![Python](https://img.shields.io/badge/Python-3.12-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green)
+![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)
+![License](https://img.shields.io/github/license/ahmadsky007/Polycop)
+![GitHub stars](https://img.shields.io/github/stars/ahmadsky007/Polycop)
+![GitHub forks](https://img.shields.io/github/forks/ahmadsky007/Polycop)
+
 **Prediction-market intelligence and copy-trading for [Polymarket](https://polymarket.com).**
 
 POLYCOP watches proven Polymarket wallets, filters their activity through
