@@ -1,0 +1,13 @@
+.env
+*.db
+*.db-wal
+*.db-shm
+__pycache__
+*.pyc
+*.pyo
+.git
+.gitignore
+venv
+.venv
+*.egg-info
+.DS_Store

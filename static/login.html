@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>POLYCOP</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2048%2048%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2210%22%20fill%3D%22%23000c14%22/%3E%3Cfilter%20id%3D%22g%22%3E%3CfeGaussianBlur%20stdDeviation%3D%221.5%22%20result%3D%22b%22/%3E%3CfeMerge%3E%3CfeMergeNode%20in%3D%22b%22/%3E%3CfeMergeNode%20in%3D%22SourceGraphic%22/%3E%3C/feMerge%3E%3C/filter%3E%3Cg%20filter%3D%22url%28%23g%29%22%20stroke%3D%22%2300f0ff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%3E%3Cline%20x1%3D%2213%22%20y1%3D%2210%22%20x2%3D%2213%22%20y2%3D%2238%22/%3E%3Cpath%20d%3D%22M13%2010%20H27%20Q37%2010%2037%2018%20Q37%2026%2027%2026%20H13%22/%3E%3C/g%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:       #000507;
+  --surface:  #020d16;
+  --border:   #00d4ff44;
+  --border-hi:#00d4ffaa;
+  --cyan:     #00f0ff;
+  --cyan-dim: #00f0ffaa;
+  --white:    #ffffff;
+  --white-off:#ddf4ff;
+  --red:      #ff1a3a;
+  --yellow:   #ffe033;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--white-off);
+  font-family: 'Exo 2', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(0,240,255,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,240,255,.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  animation: grid-drift 40s linear infinite;
+}
+@keyframes grid-drift {
+  from { background-position: 0 0; }
+  to   { background-position: 56px 56px; }
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 2px,
+    rgba(0,240,255,.02) 2px, rgba(0,240,255,.02) 3px
+  );
+}
+.panel {
+  position: relative; z-index: 1;
+  background: linear-gradient(160deg, #021824 0%, #010c14 100%);
+  border: 1px solid var(--border-hi);
+  padding: 44px 48px 40px;
+  width: min(460px, calc(100vw - 32px));
+  box-shadow: 0 0 80px rgba(0,240,255,.12), inset 0 0 40px rgba(0,240,255,.04);
+}
+.panel::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+}
+.logo {
+  font-family: 'Orbitron', monospace;
+  font-size: 28px; font-weight: 900;
+  color: var(--cyan);
+  text-shadow: 0 0 30px var(--cyan), 0 0 60px rgba(0,240,255,.4);
+  letter-spacing: .12em;
+  text-align: center;
+  margin-bottom: 6px;
+}
+.subtitle {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: .22em; text-transform: uppercase;
+  color: #2a7a92; text-align: center;
+  margin-bottom: 28px;
+}
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 28px;
+  gap: 0;
+}
+.tab-btn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #2a7a92;
+  font-family: 'Orbitron', monospace;
+  font-size: 12px; font-weight: 700;
+  letter-spacing: .18em; text-transform: uppercase;
+  padding: 10px 0;
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: color .2s, border-color .2s;
+}
+.tab-btn.active {
+  color: var(--cyan);
+  border-bottom-color: var(--cyan);
+  text-shadow: 0 0 12px rgba(0,240,255,.5);
+}
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+.field { margin-bottom: 18px; }
+.field label {
+  display: block;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: .18em; text-transform: uppercase;
+  color: #2a7a92; margin-bottom: 8px;
+}
+.field input {
+  width: 100%;
+  background: rgba(0,240,255,.04);
+  border: 1px solid var(--border);
+  color: var(--white);
+  font-family: 'Courier New', monospace;
+  font-size: 15px;
+  padding: 12px 16px;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.field input:focus {
+  border-color: var(--cyan-dim);
+  box-shadow: 0 0 16px rgba(0,240,255,.15);
+}
+.error-msg {
+  background: rgba(255,26,58,.12);
+  border: 1px solid rgba(255,26,58,.4);
+  color: var(--red);
+  font-size: 11px; font-weight: 600;
+  letter-spacing: .1em; text-transform: uppercase;
+  padding: 9px 14px;
+  margin-bottom: 18px;
+  text-align: center;
+}
+.btn {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--cyan-dim);
+  color: var(--cyan);
+  font-family: 'Orbitron', monospace;
+  font-size: 13px; font-weight: 700;
+  letter-spacing: .18em; text-transform: uppercase;
+  padding: 14px;
+  cursor: pointer;
+  margin-top: 6px;
+  transition: background .2s, box-shadow .2s, color .2s;
+}
+.btn:hover {
+  background: rgba(0,240,255,.1);
+  box-shadow: 0 0 24px rgba(0,240,255,.25);
+  color: var(--white);
+}
+.divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 22px 0 18px;
+}
+.divider::before, .divider::after {
+  content: ''; flex: 1; height: 1px;
+  background: var(--border);
+}
+.divider span {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: .18em; text-transform: uppercase;
+  color: #1e5a72; white-space: nowrap;
+}
+.social-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.social-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: rgba(0,240,255,.03);
+  border: 1px solid var(--border);
+  color: #7ec8d8;
+  font-family: 'Exo 2', sans-serif;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: .08em;
+  padding: 10px 12px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .2s, border-color .2s, color .2s;
+}
+.social-btn:hover {
+  background: rgba(0,240,255,.08);
+  border-color: var(--border-hi);
+  color: var(--white);
+}
+.social-btn svg { flex-shrink: 0; }
+.back {
+  display: block; text-align: center;
+  margin-top: 24px;
+  font-size: 12px; letter-spacing: .12em;
+  color: #1e5a72; text-decoration: none;
+  transition: color .2s;
+}
+.back:hover { color: var(--cyan-dim); }
+
+@media (max-width: 480px) {
+  body { align-items: flex-start; padding: 40px 0 40px; }
+  .panel { padding: 36px 24px 32px; }
+  .logo { font-size: 22px; }
+}
+@media (max-width: 360px) {
+  .panel { padding: 32px 18px 28px; }
+  .logo { font-size: 20px; }
+  .btn { font-size: 11px; letter-spacing: .12em; }
+  .social-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="panel">
+  <div class="logo">POLYCOP</div>
+  <div class="subtitle">Prediction Market Intelligence</div>
+
+  <div class="tabs">
+    <button class="tab-btn" id="tab-login" onclick="showTab('login')">Login</button>
+    <button class="tab-btn" id="tab-register" onclick="showTab('register')">Register</button>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="tab-pane" id="pane-login">
+    <div id="errLogin" style="display:none" class="error-msg">⚠ Invalid credentials — access denied</div>
+    <div id="errRate" style="display:none" class="error-msg">⚠ Too many attempts — try again in 60s</div>
+    <div id="errOauth" style="display:none" class="error-msg">⚠ Social login failed — try again</div>
+    <form method="POST" action="/login">
+      <div class="field">
+        <label>Operator ID</label>
+        <input type="text" name="username" autocomplete="username" autofocus required/>
+      </div>
+      <div class="field">
+        <label>Access Key</label>
+        <input type="password" name="password" autocomplete="current-password" required/>
+      </div>
+      <button type="submit" class="btn">▶ Initialize Access</button>
+    </form>
+    <div class="divider"><span>or continue with</span></div>
+    <div class="social-grid">
+      <a href="/auth/google" class="social-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#EA4335" d="M5.27 9.77A7.1 7.1 0 0 1 12 4.9c1.69 0 3.22.6 4.41 1.57l3.3-3.3A11.95 11.95 0 0 0 12 .9C7.47.9 3.57 3.6 1.7 7.5l3.57 2.27Z"/><path fill="#34A853" d="M16.04 18.02A7.07 7.07 0 0 1 12 19.1a7.1 7.1 0 0 1-6.71-4.77L1.7 16.5C3.57 20.4 7.47 23.1 12 23.1c2.93 0 5.72-1.07 7.83-3l-3.79-2.08Z"/><path fill="#FBBC05" d="M19.83 20.1c2.18-2.04 3.56-5.08 3.56-8.1 0-.7-.1-1.46-.24-2.1H12v4.47h6.38a5.52 5.52 0 0 1-2.35 3.57l3.8 2.16Z"/><path fill="#4285F4" d="M5.29 14.33A7.17 7.17 0 0 1 4.9 12c0-.81.14-1.59.38-2.33L1.7 7.5A11.9 11.9 0 0 0 .1 12c0 1.93.46 3.76 1.28 5.38l3.91-3.05Z"/></svg>
+        Google
+      </a>
+      <a href="/auth/github" class="social-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17 4.7 18 5 18 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></svg>
+        GitHub
+      </a>
+      <a href="/auth/discord" class="social-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#5865F2"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3c-.2.4-.5.9-.7 1.4a18.3 18.3 0 0 0-5.4 0C9.1 3.9 8.8 3.4 8.6 3A19.7 19.7 0 0 0 3.7 4.4C.5 9.1-.3 13.7.1 18.2a20 20 0 0 0 6 3c.5-.7.9-1.4 1.3-2.2-.7-.3-1.4-.6-2-1 .2-.1.3-.2.5-.3a14.2 14.2 0 0 0 12.2 0c.2.1.3.2.5.3-.7.4-1.4.7-2 1 .4.8.8 1.5 1.3 2.2a20 20 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.8ZM8 15.5c-1.2 0-2.1-1.1-2.1-2.4S6.8 10.7 8 10.7s2.1 1.1 2.1 2.4S9.2 15.5 8 15.5Zm8 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4Z"/></svg>
+        Discord
+      </a>
+      <a href="/auth/apple" class="social-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.7 9.05 7.4c1.32.07 2.24.73 3.01.75.96-.15 1.87-.84 3.14-.9 1.68.07 2.95.77 3.76 2.02-3.34 2.04-2.8 6.43.41 7.74-.65 1.47-1.48 2.93-2.32 3.27ZM12.03 7.3C11.88 5.02 13.71 3.1 15.84 3c.27 2.5-2.26 4.45-3.81 4.3Z"/></svg>
+        Apple
+      </a>
+    </div>
+  </div>
+
+  <!-- REGISTER -->
+  <div class="tab-pane" id="pane-register">
+    <div id="errTaken"    style="display:none" class="error-msg">⚠ Username already taken</div>
+    <div id="errMismatch" style="display:none" class="error-msg">⚠ Passwords do not match</div>
+    <div id="errShort"    style="display:none" class="error-msg">⚠ Password must be at least 8 characters</div>
+    <div id="errInvalid"  style="display:none" class="error-msg">⚠ Username: 3–32 chars, letters/digits/underscore</div>
+    <div id="errRegRate"  style="display:none" class="error-msg">⚠ Too many attempts — try again later</div>
+    <form method="POST" action="/register">
+      <div class="field">
+        <label>Username</label>
+        <input type="text" name="username" autocomplete="username" pattern="[a-zA-Z0-9_]{3,32}" required/>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" autocomplete="new-password" minlength="8" required/>
+      </div>
+      <div class="field">
+        <label>Confirm Password</label>
+        <input type="password" name="confirm" autocomplete="new-password" minlength="8" required/>
+      </div>
+      <button type="submit" class="btn">▶ Create Account</button>
+    </form>
+    <div class="divider"><span>or continue with</span></div>
+    <div class="social-grid">
+      <a href="/auth/google" class="social-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#EA4335" d="M5.27 9.77A7.1 7.1 0 0 1 12 4.9c1.69 0 3.22.6 4.41 1.57l3.3-3.3A11.95 11.95 0 0 0 12 .9C7.47.9 3.57 3.6 1.7 7.5l3.57 2.27Z"/><path fill="#34A853" d="M16.04 18.02A7.07 7.07 0 0 1 12 19.1a7.1 7.1 0 0 1-6.71-4.77L1.7 16.5C3.57 20.4 7.47 23.1 12 23.1c2.93 0 5.72-1.07 7.83-3l-3.79-2.08Z"/><path fill="#FBBC05" d="M19.83 20.1c2.18-2.04 3.56-5.08 3.56-8.1 0-.7-.1-1.46-.24-2.1H12v4.47h6.38a5.52 5.52 0 0 1-2.35 3.57l3.8 2.16Z"/><path fill="#4285F4" d="M5.29 14.33A7.17 7.17 0 0 1 4.9 12c0-.81.14-1.59.38-2.33L1.7 7.5A11.9 11.9 0 0 0 .1 12c0 1.93.46 3.76 1.28 5.38l3.91-3.05Z"/></svg>
+        Google
+      </a>
+      <a href="/auth/github" class="social-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17 4.7 18 5 18 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></svg>
+        GitHub
+      </a>
+      <a href="/auth/discord" class="social-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#5865F2"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3c-.2.4-.5.9-.7 1.4a18.3 18.3 0 0 0-5.4 0C9.1 3.9 8.8 3.4 8.6 3A19.7 19.7 0 0 0 3.7 4.4C.5 9.1-.3 13.7.1 18.2a20 20 0 0 0 6 3c.5-.7.9-1.4 1.3-2.2-.7-.3-1.4-.6-2-1 .2-.1.3-.2.5-.3a14.2 14.2 0 0 0 12.2 0c.2.1.3.2.5.3-.7.4-1.4.7-2 1 .4.8.8 1.5 1.3 2.2a20 20 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.8ZM8 15.5c-1.2 0-2.1-1.1-2.1-2.4S6.8 10.7 8 10.7s2.1 1.1 2.1 2.4S9.2 15.5 8 15.5Zm8 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4Z"/></svg>
+        Discord
+      </a>
+      <a href="/auth/apple" class="social-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.7 9.05 7.4c1.32.07 2.24.73 3.01.75.96-.15 1.87-.84 3.14-.9 1.68.07 2.95.77 3.76 2.02-3.34 2.04-2.8 6.43.41 7.74-.65 1.47-1.48 2.93-2.32 3.27ZM12.03 7.3C11.88 5.02 13.71 3.1 15.84 3c.27 2.5-2.26 4.45-3.81 4.3Z"/></svg>
+        Apple
+      </a>
+    </div>
+  </div>
+
+  <a href="/" class="back">← Return to Base</a>
+</div>
+<script>
+function showTab(t) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('pane-' + t).classList.add('active');
+  document.getElementById('tab-' + t).classList.add('active');
+}
+
+const params = new URLSearchParams(location.search);
+const tab = params.get('tab') || 'login';
+const err = params.get('error');
+
+showTab(tab);
+
+if (tab === 'register') {
+  const map = { taken: 'errTaken', mismatch: 'errMismatch', short: 'errShort',
+                invalid: 'errInvalid', rate: 'errRegRate' };
+  if (map[err]) document.getElementById(map[err]).style.display = 'block';
+} else {
+  if (err === '2') document.getElementById('errRate').style.display = 'block';
+  else if (err === 'oauth') document.getElementById('errOauth').style.display = 'block';
+  else if (err) document.getElementById('errLogin').style.display = 'block';
+}
+</script>
+</body>
+</html>
